@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "744068944642",
+    "project_id": "election-2025-c80be",
+    "storage_bucket": "election-2025-c80be.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:744068944642:android:11b1b6cf14062c9350a81b",
+        "android_client_info": {
+          "package_name": "com.example.voting_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_VLWXqXO0amRHFZDtvAoGFoW92E_3r5w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
