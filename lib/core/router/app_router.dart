@@ -10,6 +10,7 @@ import '../../views/candidate_selection_screen.dart';
 import '../../views/selected_candidate_screen.dart';
 import '../../views/result_screen.dart';
 import '../../views/results_screen.dart';
+import '../../views/candidate_details_screen.dart';
 
 class AppRouter {
   static const String splash = '/';
@@ -21,6 +22,7 @@ class AppRouter {
   static const String selectedCandidate = '/selected-candidate';
   static const String result = '/result';
   static const String liveResults = '/live-results';
+  static const String candidateDetails = '/candidate-details';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -68,6 +70,15 @@ class AppRouter {
         final args = settings.arguments as Map<String, dynamic>?;
         return MaterialPageRoute(
           builder: (_) => ResultsScreen(
+            categoryId: args?['categoryId'] ?? '',
+            categoryName: args?['categoryName'] ?? '',
+          ),
+        );
+      case candidateDetails:
+        final args = settings.arguments as Map<String, dynamic>?;
+        return MaterialPageRoute(
+          builder: (_) => CandidateDetailsScreen(
+            candidateImage: args?['candidateImage'] ?? '',
             categoryId: args?['categoryId'] ?? '',
             categoryName: args?['categoryName'] ?? '',
           ),

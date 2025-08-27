@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/vote_session_provider.dart';
 import '../widgets/app_header.dart';
+import '../core/router/app_router.dart';
 
 class CandidateSelectionScreen extends StatefulWidget {
   final String categoryId;
@@ -53,97 +54,15 @@ class _CandidateSelectionScreenState extends State<CandidateSelectionScreen> {
   }
 
   void _selectCandidate(String candidateImage) {
-    // For now, show a simple confirmation dialog
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Vote Confirmation'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/candidates/presidential/$candidateImage',
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 100,
-                    height: 100,
-                    color: Colors.grey[300],
-                    child: const Icon(Icons.person, size: 50),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'You have selected this candidate for ${widget.categoryName}.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This action cannot be undone.',
-              style: TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              _submitVote(candidateImage);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Confirm Vote'),
-          ),
-        ],
-      ),
+    // Navigate to candidate details page
+    Navigator.of(context).pushNamed(
+      AppRouter.candidateDetails,
+      arguments: {
+        'candidateImage': candidateImage,
+        'categoryId': widget.categoryId,
+        'categoryName': widget.categoryName,
+      },
     );
-  }
-
-  void _submitVote(String candidateImage) async {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final voteSessionProvider = Provider.of<VoteSessionProvider>(context, listen: false);
-
-    if (authProvider.userModel?.uid != null) {
-      // Record the vote in session and Firebase
-      await voteSessionProvider.recordVote(
-        userId: authProvider.userModel!.uid,
-        categoryId: widget.categoryId,
-        candidateImage: candidateImage,
-        userEmail: authProvider.userModel!.email,
-        userName: authProvider.userModel!.name,
-        userPhone: authProvider.userModel!.phone,
-        userNin: authProvider.userModel!.nin,
-      );
-
-      // Show success message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('🗳️ Vote submitted for ${widget.categoryName}!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-
-        // Navigate back to election categories
-        Navigator.of(context).pop();
-      }
-    }
   }
 
   @override
