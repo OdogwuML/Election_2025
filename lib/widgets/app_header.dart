@@ -66,10 +66,21 @@ class AppHeader extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.how_to_vote,
-                      color: backgroundColor ?? const Color(0xFF2E7D32),
-                      size: 20,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.asset(
+                        'assets/images/Inec.png',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.how_to_vote,
+                            color: backgroundColor ?? const Color(0xFF2E7D32),
+                            size: 20,
+                          );
+                        },
+                      ),
                     ),
                   ),
 

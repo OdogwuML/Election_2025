@@ -50,6 +50,9 @@ dependencies:
   # HTTP Networking
   http: ^1.2.2
 
+  # Charts
+  fl_chart: ^0.68.0
+
   # Additional utilities - temporarily removed for testing
   # shared_preferences: ^2.3.2
 
@@ -114,14 +117,14 @@ flutter:
 flutter_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/app_icon.png"
+  image_path: "assets/images/Inec.png"
   min_sdk_android: 21
   web:
     generate: true
-    image_path: "assets/images/app_icon.png"
+    image_path: "assets/images/Inec.png"
     background_color: "#2E7D32"
     theme_color: "#2E7D32"
   windows:
     generate: true
-    image_path: "assets/images/app_icon.png"
+    image_path: "assets/images/Inec.png"
     icon_size: 48

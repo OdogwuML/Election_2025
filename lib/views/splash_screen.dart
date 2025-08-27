@@ -114,10 +114,27 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.how_to_vote,
-                        size: 60,
-                        color: Color(0xFF2E7D32), // Dark Green
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(15),
+                          child: Container(
+                            color: Colors.white,
+                            child: Image.asset(
+                              'assets/images/Inec.png',
+                              width: 80,
+                              height: 80,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.how_to_vote,
+                                  size: 60,
+                                  color: Color(0xFF2E7D32), // Dark Green
+                                );
+                              },
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

@@ -20,6 +20,24 @@ class ResultsScreen extends StatefulWidget {
 class _ResultsScreenState extends State<ResultsScreen> {
   final VoteService _voteService = VoteService();
 
+  // Generate consistent colors for candidates
+  Color _getCandidateColor(int index, bool isLeading) {
+    if (isLeading) return Colors.amber;
+
+    final colors = [
+      const Color(0xFF2E7D32), // Green
+      const Color(0xFF1976D2), // Blue
+      const Color(0xFF7B1FA2), // Purple
+      const Color(0xFFD32F2F), // Red
+      const Color(0xFFF57C00), // Orange
+      const Color(0xFF388E3C), // Dark Green
+      const Color(0xFF5D4037), // Brown
+      const Color(0xFF455A64), // Blue Grey
+    ];
+
+    return colors[index % colors.length];
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,99 +105,160 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 final sortedCandidates = results.getSortedCandidates();
 
                 return SafeArea(
-                  child: Column(
-                    children: [
-                      // Header Section
-                      Container(
-                        width: double.infinity,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF2E7D32),
-                          borderRadius: BorderRadius.only(
-                            bottomLeft: Radius.circular(30),
-                            bottomRight: Radius.circular(30),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        // Header Section
+                        Container(
+                          width: double.infinity,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF2E7D32),
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(20),
+                              bottomRight: Radius.circular(20),
+                            ),
                           ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.bar_chart,
-                                color: Colors.white,
-                                size: 50,
-                              ),
-                              const SizedBox(height: 16),
-                              const Text(
-                                'Live Results',
-                                style: TextStyle(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.bar_chart,
                                   color: Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
+                                  size: 50,
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Total Votes: ${results.totalVotes}',
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Last updated: ${_formatTime(results.lastUpdated)}',
-                                style: const TextStyle(
-                                  color: Colors.white60,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      // Results List
-                      Expanded(
-                        child: results.totalVotes == 0
-                            ? _buildNoVotesWidget()
-                            : _buildResultsList(sortedCandidates, results),
-                      ),
-
-                      // Footer
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.green[50],
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.green[200]!),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                color: Colors.green[600],
-                                size: 20,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'Results update in real-time as votes are cast.',
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Live Results',
                                   style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.green[700],
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Total Votes: ${results.totalVotes}',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Last updated: ${_formatTime(results.lastUpdated)}',
+                                  style: const TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+
+                        const SizedBox(height: 12),
+
+                        // Charts and Results Section
+                        results.totalVotes == 0
+                            ? Container(
+                                height: 400,
+                                child: _buildNoVotesWidget(),
+                              )
+                            : Column(
+                                children: [
+                                  // Pie Chart Section
+                                  Container(
+                                    height: 280,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    padding: const EdgeInsets.all(20),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.bar_chart,
+                                              color: const Color(0xFF2E7D32),
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            const Text(
+                                              'Vote Distribution',
+                                              style: TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Expanded(
+                                          child: _buildBarChart(
+                                            sortedCandidates,
+                                            results,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 16),
+
+                                  // Results List
+                                  _buildResultsList(sortedCandidates, results),
+                                ],
+                              ),
+
+                        // Footer
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.green[50],
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.green[200]!),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline,
+                                  color: Colors.green[600],
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    'Results update in real-time as votes are cast.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.green[700],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -187,6 +266,165 @@ class _ResultsScreenState extends State<ResultsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBarChart(
+    List<MapEntry<String, int>> sortedCandidates,
+    VoteResults results,
+  ) {
+    if (results.totalVotes == 0) {
+      return const Center(
+        child: Text(
+          'No data to display',
+          style: TextStyle(fontSize: 16, color: Colors.grey),
+        ),
+      );
+    }
+
+    // Find the maximum vote count for scaling
+    final maxVotes = sortedCandidates.isNotEmpty
+        ? sortedCandidates.first.value
+        : 1;
+
+    return Column(
+      children: sortedCandidates.asMap().entries.map((entry) {
+        final index = entry.key;
+        final candidate = entry.value;
+        final candidateImage = candidate.key;
+        final voteCount = candidate.value;
+        final candidateName =
+            results.candidateNames[candidateImage] ?? 'Unknown';
+        final percentage = results.getPercentage(candidateImage);
+        final isLeading = index == 0 && voteCount > 0;
+        final color = _getCandidateColor(index, isLeading);
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Candidate name and vote count
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        // Rank badge
+                        Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${index + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            candidateName,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isLeading)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.amber[100],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.emoji_events,
+                                  size: 10,
+                                  color: Colors.amber[700],
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  'LEADING',
+                                  style: TextStyle(
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.amber[700],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '$voteCount votes (${percentage.toStringAsFixed(1)}%)',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Horizontal bar
+              Container(
+                height: 20,
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: maxVotes > 0 ? voteCount / maxVotes : 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: LinearGradient(
+                        colors: [color, color.withValues(alpha: 0.8)],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      ),
+                    ),
+                    child: Center(
+                      child: voteCount > 0
+                          ? Text(
+                              '$voteCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -219,30 +457,33 @@ class _ResultsScreenState extends State<ResultsScreen> {
     List<MapEntry<String, int>> sortedCandidates,
     VoteResults results,
   ) {
-    return ListView.builder(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: sortedCandidates.length,
-      itemBuilder: (context, index) {
-        final entry = sortedCandidates[index];
-        final candidateImage = entry.key;
-        final voteCount = entry.value;
-        final percentage = results.getPercentage(candidateImage);
-        final candidateName =
-            results.candidateNames[candidateImage] ?? 'Unknown';
-        final isLeading = index == 0 && voteCount > 0;
+      child: Column(
+        children: sortedCandidates.asMap().entries.map((entry) {
+          final index = entry.key;
+          final candidate = entry.value;
+          final candidateImage = candidate.key;
+          final voteCount = candidate.value;
+          final percentage = results.getPercentage(candidateImage);
+          final candidateName =
+              results.candidateNames[candidateImage] ?? 'Unknown';
+          final isLeading = index == 0 && voteCount > 0;
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: _buildCandidateResultCard(
-            candidateImage: candidateImage,
-            candidateName: candidateName,
-            voteCount: voteCount,
-            percentage: percentage,
-            isLeading: isLeading,
-            rank: index + 1,
-          ),
-        );
-      },
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _buildCandidateResultCard(
+              candidateImage: candidateImage,
+              candidateName: candidateName,
+              voteCount: voteCount,
+              percentage: percentage,
+              isLeading: isLeading,
+              rank: index + 1,
+              color: _getCandidateColor(index, isLeading),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -253,6 +494,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     required double percentage,
     required bool isLeading,
     required int rank,
+    required Color color,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -391,7 +633,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               widthFactor: percentage / 100,
               child: Container(
                 decoration: BoxDecoration(
-                  color: isLeading ? Colors.amber : const Color(0xFF2E7D32),
+                  color: color,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
