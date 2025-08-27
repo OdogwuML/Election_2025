@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/vote_session_provider.dart';
+import '../widgets/app_header.dart';
 
 class CandidateSelectionScreen extends StatefulWidget {
   final String categoryId;
@@ -149,20 +150,18 @@ class _CandidateSelectionScreenState extends State<CandidateSelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          '${widget.categoryName} Candidates',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
+      body: Column(
+        children: [
+          // App Header
+          SimpleAppHeader(
+            title: '${widget.categoryName} Candidates',
+            showBackButton: true,
           ),
-        ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
+
+          // Main Content
+          Expanded(
+            child: SafeArea(
+              top: false,
         child: Column(
           children: [
             // Header Section
@@ -209,21 +208,18 @@ class _CandidateSelectionScreenState extends State<CandidateSelectionScreen> {
 
             const SizedBox(height: 24),
 
-            // Candidates Grid
+            // Candidates List
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 0.8,
-                  ),
+                child: ListView.builder(
                   itemCount: currentCandidates.length,
                   itemBuilder: (context, index) {
                     final candidateImage = currentCandidates[index];
-                    return _buildCandidateCard(candidateImage, index);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildCandidateListItem(candidateImage, index),
+                    );
                   },
                 ),
               ),
@@ -262,98 +258,137 @@ class _CandidateSelectionScreenState extends State<CandidateSelectionScreen> {
               ),
             ),
           ],
-        ),
+            ),
+          ),
+      )],
       ),
     );
   }
 
-  Widget _buildCandidateCard(String candidateImage, int index) {
+  Widget _buildCandidateListItem(String candidateImage, int index) {
+    // Extract candidate name from image filename
+    String candidateName = candidateImage
+        .replaceAll('.jpg', '')
+        .replaceAll('.png', '')
+        .replaceAll('.webp', '')
+        .replaceAll('.jpeg', '')
+        .replaceAll('-', ' ')
+        .replaceAll('_', ' ');
+
+    // Capitalize each word
+    candidateName = candidateName.split(' ').map((word) {
+      if (word.isEmpty) return word;
+      return word[0].toUpperCase() + word.substring(1).toLowerCase();
+    }).join(' ');
+
     return GestureDetector(
       onTap: () => _selectCandidate(candidateImage),
       child: Container(
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
             ),
           ],
+          border: Border.all(
+            color: Colors.grey[200]!,
+            width: 1,
+          ),
         ),
-        child: Column(
+        child: Row(
           children: [
-            // Candidate Image
-            Expanded(
-              flex: 3,
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
+            // Candidate Image (Left side)
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
                   ),
-                ),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
-                  ),
-                  child: Image.asset(
-                    'assets/images/candidates/presidential/$candidateImage',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey[300],
-                        child: const Icon(
-                          Icons.person,
-                          size: 50,
-                          color: Colors.grey,
-                        ),
-                      );
-                    },
-                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  'assets/images/candidates/presidential/$candidateImage',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey[300],
+                      child: const Icon(
+                        Icons.person,
+                        size: 40,
+                        color: Colors.grey,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
 
-            // Candidate Info
+            const SizedBox(width: 16),
+
+            // Candidate Details (Center)
             Expanded(
-              flex: 1,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF2E7D32),
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(16),
-                    bottomRight: Radius.circular(16),
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Candidate ${index + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    candidateName,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${widget.categoryName} Candidate',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E7D32).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
                       'Tap to Vote',
                       style: TextStyle(
-                        color: Colors.white70,
                         fontSize: 12,
+                        color: Color(0xFF2E7D32),
+                        fontWeight: FontWeight.w600,
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Vote Button (Right side)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2E7D32),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.how_to_vote,
+                color: Colors.white,
+                size: 24,
               ),
             ),
           ],

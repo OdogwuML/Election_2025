@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/vote_session_provider.dart';
 import '../core/router/app_router.dart';
+import '../widgets/app_header.dart';
 
 class ElectionCategoryScreen extends StatefulWidget {
   const ElectionCategoryScreen({super.key});
@@ -149,42 +150,39 @@ class _ElectionCategoryScreenState extends State<ElectionCategoryScreen> {
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Election 2025',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: Colors.white),
-            onSelected: (value) {
-              if (value == 'logout') {
-                _logout();
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, color: Colors.red),
-                    SizedBox(width: 8),
-                    Text('Logout'),
-                  ],
-                ),
+      body: Column(
+        children: [
+          // App Header with Logout
+          AppHeader(
+            showBackButton: false,
+            actions: [
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Colors.white),
+                onSelected: (value) {
+                  if (value == 'logout') {
+                    _logout();
+                  }
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, color: Colors.red),
+                        SizedBox(width: 8),
+                        Text('Logout'),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-      body: SafeArea(
+
+          // Main Content
+          Expanded(
+            child: SafeArea(
+              top: false,
         child: Column(
           children: [
             // Header Section
@@ -355,7 +353,9 @@ class _ElectionCategoryScreenState extends State<ElectionCategoryScreen> {
               ),
             ),
           ],
-        ),
+            ),
+          ),
+      )],
       ),
     );
   }

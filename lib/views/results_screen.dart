@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/vote_service.dart';
 import '../models/vote_model.dart';
+import '../widgets/app_header.dart';
 
 class ResultsScreen extends StatefulWidget {
   final String categoryId;
@@ -23,170 +24,168 @@ class _ResultsScreenState extends State<ResultsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          '${widget.categoryName} Results',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              setState(() {}); // Refresh the stream
-            },
-          ),
-        ],
-      ),
-      body: StreamBuilder<VoteResults>(
-        stream: _voteService.getVoteResultsStream(widget.categoryId),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFF2E7D32),
+      body: Column(
+        children: [
+          // App Header with Refresh
+          AppHeader(
+            title: '${widget.categoryName} Results',
+            showBackButton: true,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.refresh, color: Colors.white),
+                onPressed: () {
+                  setState(() {}); // Refresh the stream
+                },
               ),
-            );
-          }
+            ],
+          ),
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 64,
-                    color: Colors.red[400],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Error loading results',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.red[600],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    snapshot.error.toString(),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            );
-          }
+          // Main Content
+          Expanded(
+            child: StreamBuilder<VoteResults>(
+              stream: _voteService.getVoteResultsStream(widget.categoryId),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF2E7D32)),
+                  );
+                }
 
-          final results = snapshot.data!;
-          final sortedCandidates = results.getSortedCandidates();
-
-          return SafeArea(
-            child: Column(
-              children: [
-                // Header Section
-                Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF2E7D32),
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(30),
-                      bottomRight: Radius.circular(30),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                if (snapshot.hasError) {
+                  return Center(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          Icons.bar_chart,
-                          color: Colors.white,
-                          size: 50,
+                        Icon(
+                          Icons.error_outline,
+                          size: 64,
+                          color: Colors.red[400],
                         ),
                         const SizedBox(height: 16),
-                        const Text(
-                          'Live Results',
+                        Text(
+                          'Error loading results',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: Colors.red[600],
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Total Votes: ${results.totalVotes}',
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Last updated: ${_formatTime(results.lastUpdated)}',
-                          style: const TextStyle(
-                            color: Colors.white60,
+                          snapshot.error.toString(),
+                          style: TextStyle(
                             fontSize: 14,
+                            color: Colors.grey[600],
                           ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
-                  ),
-                ),
+                  );
+                }
 
-                const SizedBox(height: 24),
+                final results = snapshot.data!;
+                final sortedCandidates = results.getSortedCandidates();
 
-                // Results List
-                Expanded(
-                  child: results.totalVotes == 0
-                      ? _buildNoVotesWidget()
-                      : _buildResultsList(sortedCandidates, results),
-                ),
-
-                // Footer
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.green[50],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.green[200]!),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: Colors.green[600],
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Results update in real-time as votes are cast.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.green[700],
-                            ),
+                return SafeArea(
+                  child: Column(
+                    children: [
+                      // Header Section
+                      Container(
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF2E7D32),
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(30),
+                            bottomRight: Radius.circular(30),
                           ),
                         ),
-                      ],
-                    ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                          child: Column(
+                            children: [
+                              const Icon(
+                                Icons.bar_chart,
+                                color: Colors.white,
+                                size: 50,
+                              ),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Live Results',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Total Votes: ${results.totalVotes}',
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Last updated: ${_formatTime(results.lastUpdated)}',
+                                style: const TextStyle(
+                                  color: Colors.white60,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Results List
+                      Expanded(
+                        child: results.totalVotes == 0
+                            ? _buildNoVotesWidget()
+                            : _buildResultsList(sortedCandidates, results),
+                      ),
+
+                      // Footer
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.green[50],
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.green[200]!),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                color: Colors.green[600],
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Results update in real-time as votes are cast.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.green[700],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -196,11 +195,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.how_to_vote_outlined,
-            size: 80,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.how_to_vote_outlined, size: 80, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
             'No votes yet',
@@ -213,17 +208,17 @@ class _ResultsScreenState extends State<ResultsScreen> {
           const SizedBox(height: 8),
           Text(
             'Be the first to vote in this election!',
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey[500],
-            ),
+            style: TextStyle(fontSize: 16, color: Colors.grey[500]),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildResultsList(List<MapEntry<String, int>> sortedCandidates, VoteResults results) {
+  Widget _buildResultsList(
+    List<MapEntry<String, int>> sortedCandidates,
+    VoteResults results,
+  ) {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: sortedCandidates.length,
@@ -232,7 +227,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
         final candidateImage = entry.key;
         final voteCount = entry.value;
         final percentage = results.getPercentage(candidateImage);
-        final candidateName = results.candidateNames[candidateImage] ?? 'Unknown';
+        final candidateName =
+            results.candidateNames[candidateImage] ?? 'Unknown';
         final isLeading = index == 0 && voteCount > 0;
 
         return Padding(
@@ -373,10 +369,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '$voteCount votes • ${percentage.toStringAsFixed(1)}%',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                   ],
                 ),

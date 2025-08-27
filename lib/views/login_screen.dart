@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../core/router/app_router.dart';
+import '../widgets/app_header.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -71,7 +72,18 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
+      body: Column(
+        children: [
+          // App Header
+          const SimpleAppHeader(
+            title: 'Sign In',
+            showBackButton: false,
+          ),
+
+          // Main Content
+          Expanded(
+            child: SafeArea(
+              top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Column(
@@ -103,14 +115,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Election 2025',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E7D32),
-                    ),
-                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Welcome back! Please sign in to continue.',
@@ -135,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Email Address',
+                        labelText: 'VIN',
                         prefixIcon: const Icon(Icons.email_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -307,7 +311,9 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 40),
             ],
           ),
-        ),
+            ),
+          ),
+      )],
       ),
     );
   }
